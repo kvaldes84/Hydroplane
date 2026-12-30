@@ -10,29 +10,26 @@ export const WAVE_COMPONENTS = Object.freeze([
 
 export function getWaveHeight(x, z, t) {
   let h = 0;
-  for (let i = 0; i < WAVE_COMPONENTS.length; i++) {
-    const [a, k, speed, dir] = WAVE_COMPONENTS[i];
+  for (const [a, k, speed, dir] of WAVE_COMPONENTS) {
     h += a * Math.sin(k * (x * Math.cos(dir) + z * Math.sin(dir)) + speed * t);
   }
   return h;
 }
 
 export function createOcean(scene) {
-  const geometry = new THREE.PlaneGeometry(5000, 5000, 180, 180);
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x087c9e, roughness: 0.34, metalness: 0.12,
-    flatShading: false
-  });
+  const geometry = new THREE.PlaneGeometry(1800, 1800, 180, 180);
+  const material = new THREE.MeshStandardMaterial({ color: 0x087c9e, roughness: 0.34, metalness: 0.12 });
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = { value: 0 };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
 uniform float uTime;
 float waveHeight(vec2 p, float t) {
-  return 0.72*sin(0.055*(p.x*cos(0.3)+p.y*sin(0.3))+0.82*t)
-       + 0.38*sin(0.12*(p.x*cos(1.7)+p.y*sin(1.7))+1.31*t)
-       + 0.22*sin(0.21*(p.x*cos(3.1)+p.y*sin(3.1))+1.87*t)
-       + 0.13*sin(0.34*(p.x*cos(4.4)+p.y*sin(4.4))+2.43*t)
-       + 0.08*sin(0.51*(p.x*cos(5.2)+p.y*sin(5.2))+3.02*t);
+  vec2 q = vec2(p.x, -p.y);
+  return 0.72*sin(0.055*(q.x*cos(0.3)+q.y*sin(0.3))+0.82*t)
+       + 0.38*sin(0.12*(q.x*cos(1.7)+q.y*sin(1.7))+1.31*t)
+       + 0.22*sin(0.21*(q.x*cos(3.1)+q.y*sin(3.1))+1.87*t)
+       + 0.13*sin(0.34*(q.x*cos(4.4)+q.y*sin(4.4))+2.43*t)
+       + 0.08*sin(0.51*(q.x*cos(5.2)+q.y*sin(5.2))+3.02*t);
 }`);
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 transformed.z += waveHeight(position.xy, uTime);`);
@@ -43,10 +40,5 @@ transformed.z += waveHeight(position.xy, uTime);`);
   mesh.position.y = -0.35;
   mesh.receiveShadow = true;
   scene.add(mesh);
-  return {
-    mesh,
-    update(time) {
-      if (material.userData.shader) material.userData.shader.uniforms.uTime.value = time;
-    }
-  };
+  return { mesh, update(time) { if (material.userData.shader) material.userData.shader.uniforms.uTime.value = time; } };
 }
