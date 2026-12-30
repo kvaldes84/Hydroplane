@@ -42,8 +42,8 @@ export function createBoat(color = 0xffcc00, player = false) {
       let sum = 0, front = 0, back = 0, left = 0, right = 0;
       const ch = Math.cos(this.heading), sh = Math.sin(this.heading);
       for (const [lx, lz] of this.hullPoints) {
-        const wx = this.root.position.x + lx * ch - lz * sh;
-        const wz = this.root.position.z + lx * sh + lz * ch;
+        const wx = this.root.position.x + lx * ch + lz * sh;
+        const wz = this.root.position.z - lx * sh + lz * ch;
         const h = getWaveHeight(wx, wz, time);
         sum += h; if (lz < 0) front += h; else back += h; if (lx < 0) left += h; else right += h;
       }
