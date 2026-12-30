@@ -17,7 +17,7 @@ export function getWaveHeight(x, z, t) {
 }
 
 export function createOcean(scene) {
-  const geometry = new THREE.PlaneGeometry(1800, 1800, 180, 180);
+  const geometry = new THREE.PlaneGeometry(1800, 1800, 360, 360);
   const material = new THREE.MeshStandardMaterial({ color: 0x087c9e, roughness: 0.34, metalness: 0.12 });
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = { value: 0 };
